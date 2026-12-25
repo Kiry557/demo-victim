@@ -1,0 +1,39 @@
+name: Scorecard check
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "SHA для проверки старого состояния. Для текущего состояния оставь пустым."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run OpenSSF Scorecard
+        env:
+          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCORECARD_COMMIT: ${{ inputs.commit }}
+        run: |
+          if [ -n "$SCORECARD_COMMIT" ]; then
+            docker run --rm \
+              -e GITHUB_AUTH_TOKEN \
+              ghcr.io/ossf/scorecard:latest \
+              --repo="github.com/${GITHUB_REPOSITORY}" \
+              --commit="$SCORECARD_COMMIT" \
+              --checks=Pinned-Dependencies \
+              --show-details
+          else
+            docker run --rm \
+              -e GITHUB_AUTH_TOKEN \
+              ghcr.io/ossf/scorecard:latest \
+              --repo="github.com/${GITHUB_REPOSITORY}" \
+              --checks=Pinned-Dependencies \
+              --show-details
+          fi
