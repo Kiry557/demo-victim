@@ -9,6 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: Kiry557/demo-action@v1
+      - uses: Kiry557/demo-action@d9ce8f00623e46e62e346982b9bf37d4096138b9
         env:
           DEMO_SECRET: ${{ secrets.DEMO_SECRET }}
